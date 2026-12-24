@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Alata", "Instrument Sans", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-spring-leaf: #6db33f;
+  --color-spring-deep: #006b22;
+  --color-dark-plum: #241041;
+  --color-plum-surface: #392757;
+  --color-plum-deep: #150b26;
+  --color-sunny-accent: #f59e0b;
+  --color-rose-accent: #9e3659;
+  --color-cream-leaf: #f6fbf0;
+}
+
+:root {
+  color-scheme: light;
+
+  --bg-page: light-dark(#f6fbf0, #150b26);
+  --bg-surface: light-dark(#ffffff, #241041);
+  --bg-surface-low: light-dark(#f0f5eb, #1d1133);
+  --bg-surface-container: light-dark(#eaf0e5, #2a174a);
+  --bg-surface-high: light-dark(#e5eadf, #392757);
+  --bg-band-plum: #241041;
+  --bg-band-plum-card: #321b56;
+
+  --text-primary: light-dark(#181d17, #f7edff);
+  --text-heading: light-dark(#241041, #f7edff);
+  --text-muted: light-dark(#3f493d, #d4bcf7);
+  --text-on-plum: #f7edff;
+  --text-on-plum-muted: #d4bcf7;
+
+  --accent-primary: light-dark(#006b22, #7edb81);
+  --accent-primary-hover: light-dark(#00541b, #61c965);
+  --accent-on-primary: light-dark(#ffffff, #00390e);
+  --accent-secondary-bg: light-dark(#ecdcff, #513d6f);
+  --accent-secondary-text: light-dark(#241041, #f7edff);
+  --accent-warning-bg: light-dark(#fef3c7, #4d3308);
+  --accent-warning-text: light-dark(#78350f, #fde68a);
+  --accent-info-bg: light-dark(#e0f2fe, #13314d);
+  --accent-info-text: light-dark(#0c4a6e, #bae6fd);
+  --accent-rose-bg: light-dark(#fce7f3, #4c1732);
+  --accent-rose-text: light-dark(#831843, #fbcfe8);
+  --accent-success-soft: light-dark(#dcfce7, #133a22);
+  --accent-success-text: light-dark(#14532d, #86efac);
+
+  --border-ink: light-dark(#241041, #826da3);
+  --border-subtle: light-dark(#bfcaba, #513d6f);
+  --shadow-ink: light-dark(#241041, #0d0619);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--text-heading);
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+.cartoon-border {
+  border: 2px solid var(--border-ink);
+}
+
+.cartoon-shadow {
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+}
+
+.cartoon-shadow-sm {
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+}
+
+.cartoon-shadow-green {
+  box-shadow: 4px 4px 0px #6db33f;
+}
+
+.cartoon-shadow-plum {
+  box-shadow: 4px 4px 0px #241041;
+}
+
+.cartoon-card-interactive {
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.cartoon-card-interactive:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--shadow-ink);
+}
+
+.cartoon-btn {
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 140ms ease-out;
+}
+
+.cartoon-btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+}
+
+.cartoon-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+.cartoon-btn-on-plum {
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 140ms ease-out;
+  box-shadow: 4px 4px 0px #0d0619;
+}
+
+.cartoon-btn-on-plum:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0px #0d0619;
+}
+
+.cartoon-btn-on-plum:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #0d0619;
+}
+
+/* Subtle dot pattern for hero & showcase backgrounds */
+.bg-leaf-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--border-ink) 12%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Scrollbar styling for code blocks and sidebars */
+.plum-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.plum-scroll::-webkit-scrollbar-track {
+  background: #1a0d30;
+  border-radius: 999px;
+}
+
+.plum-scroll::-webkit-scrollbar-thumb {
+  background: #6db33f;
+  border-radius: 999px;
+}
+
+/* Interactive Mascot Transitions (from Stitch Auth screen) */
+.mascot-part {
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mascot-pupil {
+  transition: transform 90ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mascot-tilt {
+  transition: transform 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-part,
+  .mascot-pupil,
+  .mascot-tilt {
+    transition: none !important;
+  }
+}
