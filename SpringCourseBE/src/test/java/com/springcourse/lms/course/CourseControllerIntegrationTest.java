@@ -29,17 +29,21 @@ class CourseControllerIntegrationTest {
     }
 
     @Test
-    void getCoursesReturnsSevenOrderedModules() throws Exception {
+    void getCoursesReturnsElevenOrderedModules() throws Exception {
         mockMvc.perform(get("/api/v1/courses"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data", hasSize(7)))
+                .andExpect(jsonPath("$.data", hasSize(11)))
                 .andExpect(jsonPath("$.data[0].moduleOrder").value(0))
                 .andExpect(jsonPath("$.data[0].slug").value("module-0-java-core-va-java-21-25-hien-dai"))
                 .andExpect(jsonPath("$.data[1].moduleOrder").value(1))
                 .andExpect(jsonPath("$.data[1].slug").value("module-1-nen-tang-va-co-che-loi-spring-boot-4"))
                 .andExpect(jsonPath("$.data[6].moduleOrder").value(6))
-                .andExpect(jsonPath("$.data[6].slug").value("module-6-production-van-hanh-va-mo-rong"));
+                .andExpect(jsonPath("$.data[6].slug").value("module-6-production-van-hanh-va-mo-rong"))
+                .andExpect(jsonPath("$.data[7].moduleOrder").value(7))
+                .andExpect(jsonPath("$.data[7].slug").value("l2c-l3a-ai-roadmap"))
+                .andExpect(jsonPath("$.data[10].moduleOrder").value(10))
+                .andExpect(jsonPath("$.data[10].slug").value("production-prompt-engineering"));
     }
 
     @Test
@@ -47,10 +51,11 @@ class CourseControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/courses").param("level", "BEGINNER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data", hasSize(3)))
+                .andExpect(jsonPath("$.data", hasSize(4)))
                 .andExpect(jsonPath("$.data[0].slug").value("module-0-java-core-va-java-21-25-hien-dai"))
                 .andExpect(jsonPath("$.data[1].slug").value("module-1-nen-tang-va-co-che-loi-spring-boot-4"))
-                .andExpect(jsonPath("$.data[2].slug").value("module-2-thiet-ke-restful-api-hien-dai"));
+                .andExpect(jsonPath("$.data[2].slug").value("module-2-thiet-ke-restful-api-hien-dai"))
+                .andExpect(jsonPath("$.data[3].slug").value("production-prompt-engineering"));
     }
 
     @Test

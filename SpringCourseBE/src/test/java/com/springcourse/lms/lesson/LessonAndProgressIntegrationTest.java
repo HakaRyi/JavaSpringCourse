@@ -82,23 +82,29 @@ class LessonAndProgressIntegrationTest {
     }
 
     @Test
-    void curriculumContainsSevenCoursesFortyOneLessonsAndEightyTwoCheckinsWithEightPartFramework() {
+    void curriculumContainsElevenCoursesOneHundredSevenLessonsAndTwoHundredTwentyFourCheckinsWithEightPartFramework() {
         List<Course> courses = courseRepository.findByPublishedTrueOrderByModuleOrderAsc();
-        assertThat(courses).hasSize(7);
+        assertThat(courses).hasSize(11);
 
         List<Lesson> allLessons = lessonRepository.findAllPublishedWithCourseOrdered();
-        assertThat(allLessons).hasSize(41);
+        assertThat(allLessons).hasSize(107);
 
         for (Course course : courses) {
             List<Lesson> courseLessons = lessonRepository.findByCourseIdAndPublishedTrueOrderByLessonOrderAsc(course.getId());
-            int expectedLessons = course.getModuleOrder() == 0 ? 11 : 5;
+            int expectedLessons = switch (course.getModuleOrder()) {
+                case 0 -> 11;
+                case 7 -> 13;
+                case 8 -> 15;
+                case 9, 10 -> 19;
+                default -> 5;
+            };
             assertThat(courseLessons)
                     .as("Course %s should have %d lessons", course.getSlug(), expectedLessons)
                     .hasSize(expectedLessons);
         }
 
         long totalCheckins = checkinRepository.count();
-        assertThat(totalCheckins).isEqualTo(82);
+        assertThat(totalCheckins).isEqualTo(224);
 
         for (Lesson lesson : allLessons) {
             String md = lesson.getContentMarkdown();
@@ -121,8 +127,8 @@ class LessonAndProgressIntegrationTest {
 
             List<LessonCheckin> checkins = checkinRepository.findByLessonIdOrderByQuestionOrderAsc(lesson.getId());
             assertThat(checkins)
-                    .as("Lesson %s should have 2 check-ins", lesson.getSlug())
-                    .hasSize(2);
+                    .as("Lesson %s should have at least 2 check-ins", lesson.getSlug())
+                    .hasSizeGreaterThanOrEqualTo(2);
         }
     }
 
@@ -183,10 +189,10 @@ class LessonAndProgressIntegrationTest {
         mockMvc.perform(get("/api/v1/progress/summary")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + auth.accessToken()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.totalCourses").value(7))
-                .andExpect(jsonPath("$.data.totalLessons").value(41))
+                .andExpect(jsonPath("$.data.totalCourses").value(11))
+                .andExpect(jsonPath("$.data.totalLessons").value(107))
                 .andExpect(jsonPath("$.data.completedLessons").value(1))
-                .andExpect(jsonPath("$.data.overallProgressPercent").value(2))
+                .andExpect(jsonPath("$.data.overallProgressPercent").value(1))
                 .andExpect(jsonPath("$.data.nextRecommendedLessonSlug").value("oop-interface-va-composition"))
                 .andExpect(jsonPath("$.data.courses[1].completedLessons").value(1))
                 .andExpect(jsonPath("$.data.courses[1].progressPercent").value(20));

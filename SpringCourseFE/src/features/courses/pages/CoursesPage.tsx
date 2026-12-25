@@ -8,6 +8,7 @@ import {
   Layers,
   Search,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { useCourses } from '../hooks/useCourses';
@@ -43,6 +44,7 @@ export function CoursesPage() {
     const list = allCourses ?? [];
     const foundation = list.filter((c) => c.moduleOrder >= 0 && c.moduleOrder <= 3);
     const production = list.filter((c) => c.moduleOrder >= 4 && c.moduleOrder <= 6);
+    const aiEngineering = list.filter((c) => c.moduleOrder >= 7);
     return [
       {
         id: 'foundation',
@@ -64,6 +66,16 @@ export function CoursesPage() {
         stats: computeTrackStats(production),
         dark: true,
       },
+      {
+        id: 'ai-engineering',
+        title: 'AI Engineering Thực Chiến (L2c → L3a)',
+        badge: 'Lộ trình 3 · Mô-đun 7–10',
+        description:
+          '66 bài học theo Problem-Driven Teaching & Simple Explanation: bản đồ 9 tầng AI, AI Agents, Hệ thống RAG và Kỹ thuật viết Prompt thực chiến.',
+        icon: Sparkles,
+        stats: computeTrackStats(aiEngineering),
+        dark: false,
+      },
     ];
   }, [allCourses]);
 
@@ -77,16 +89,16 @@ export function CoursesPage() {
             Giáo trình Spring Boot 4.2 Chuẩn 2026
           </span>
           <h1 className="mt-4 font-[var(--font-display)] text-3xl leading-tight text-[var(--text-heading)] sm:text-5xl">
-            Khóa học &amp; Lộ trình Java Spring Boot
+            Khóa học &amp; Lộ trình Java Spring Boot &amp; AI
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-            7 mô-đun liên tiếp được nhóm thành 2 lộ trình rõ ràng. Học tuần tự từ Mô-đun 0
-            (Java Core) đến Mô-đun 6 để nắm chắc bản chất thay vì học rời rạc từng mảnh.
+            11 mô-đun được nhóm thành 3 lộ trình rõ ràng. Học tuần tự từ Mô-đun 0 (Java Core),
+            Spring Boot Production đến Mô-đun 7–10 (AI Engineering Thực Chiến) để nắm chắc bản chất.
           </p>
         </section>
 
-        {/* 2 Learning Track Cards */}
-        <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* 3 Learning Track Cards */}
+        <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {tracks.map((track) => {
             const Icon = track.icon;
             const { totalLessons, completedLessons, totalHours, percent, nextCourse } =
