@@ -12,6 +12,16 @@ export interface ApiResponse<T> {
   timestamp: string;
 }
 
+export function extractApiError(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const serverMessage = (error.response?.data as { message?: string } | undefined)?.message;
+    if (serverMessage && serverMessage.trim().length > 0) {
+      return serverMessage;
+    }
+  }
+  return fallback;
+}
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 let inMemoryAccessToken: string | null = null;

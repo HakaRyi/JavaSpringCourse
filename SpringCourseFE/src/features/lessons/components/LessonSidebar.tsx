@@ -1,0 +1,103 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, Circle, X } from 'lucide-react';
+import type { LessonSummary } from '../types';
+
+interface LessonSidebarProps {
+  courseSlug: string;
+  courseModuleOrder: number;
+  courseTitle: string;
+  currentLessonSlug: string;
+  siblingLessons?: LessonSummary[];
+  onCloseMobile: () => void;
+}
+
+export function LessonSidebar({
+  courseSlug,
+  courseModuleOrder,
+  courseTitle,
+  currentLessonSlug,
+  siblingLessons,
+  onCloseMobile,
+}: LessonSidebarProps) {
+  const courseCompletedCount =
+    siblingLessons?.filter((item) => item.completed).length ?? 0;
+  const courseTotalCount = siblingLessons?.length ?? 0;
+  const coursePercent =
+    courseTotalCount > 0
+      ? Math.round((courseCompletedCount * 100) / courseTotalCount)
+      : 0;
+
+  return (
+    <div className="cartoon-border cartoon-shadow rounded-[22px] bg-[var(--bg-surface)] p-4">
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          to={`/courses/${courseSlug}`}
+          className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Quay lại Mô-đun {courseModuleOrder}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          aria-label="Đóng danh sách bài học"
+          className="lg:hidden rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-container)] cursor-pointer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <h2 className="mt-2 font-[var(--font-display)] text-base leading-snug text-[var(--text-heading)]">
+        {courseTitle}
+      </h2>
+
+      {courseTotalCount > 0 && (
+        <div className="mt-3">
+          <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+            <span className="text-[var(--text-muted)]">
+              {courseCompletedCount}/{courseTotalCount} bài
+            </span>
+            <span className="text-[var(--accent-primary)]">{coursePercent}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--border-ink)] bg-[var(--bg-surface-low)]">
+            <div
+              className="h-full rounded-full bg-spring-leaf transition-all duration-300"
+              style={{ width: `${coursePercent}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      <nav className="mt-4 space-y-1.5" aria-label="Bài học trong mô-đun">
+        {(siblingLessons ?? []).map((item) => {
+          const active = item.slug === currentLessonSlug;
+          return (
+            <Link
+              key={item.id}
+              to={`/lessons/${item.slug}`}
+              className={`flex items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-xs transition-colors ${
+                active
+                  ? 'border-[var(--border-ink)] bg-[var(--accent-secondary-bg)] font-bold text-[var(--accent-secondary-text)]'
+                  : 'border-transparent hover:bg-[var(--bg-surface-low)] text-[var(--text-primary)]'
+              }`}
+            >
+              {item.completed ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+              ) : (
+                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="leading-snug">
+                  {courseModuleOrder}.{item.lessonOrder} {item.title}
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                  {item.estimatedMinutes} phút
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

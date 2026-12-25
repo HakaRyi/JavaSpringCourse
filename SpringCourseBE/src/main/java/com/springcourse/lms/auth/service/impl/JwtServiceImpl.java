@@ -9,6 +9,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -24,6 +26,7 @@ import java.util.HexFormat;
 @Service
 public class JwtServiceImpl implements JwtService {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtServiceImpl.class);
     private static final int REFRESH_TOKEN_BYTES = 64;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
@@ -72,6 +75,7 @@ public class JwtServiceImpl implements JwtService {
 
             return new AuthenticatedUser(userId, email, fullName, role);
         } catch (JwtException | IllegalArgumentException ex) {
+            log.debug("Failed to parse access token: {}", ex.getMessage());
             return null;
         }
     }

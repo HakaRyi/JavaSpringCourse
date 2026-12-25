@@ -2,7 +2,7 @@ package com.springcourse.lms.lesson.controller;
 
 
 import com.springcourse.lms.lesson.dto.LearningProgressSummaryResponse;
-import com.springcourse.lms.lesson.service.LessonService;
+import com.springcourse.lms.lesson.service.ProgressService;
 import com.springcourse.lms.auth.model.AuthenticatedUser;
 import com.springcourse.lms.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Progress", description = "API thống kê tiến độ lộ trình 6 mô-đun")
 public class ProgressController {
 
-    private final LessonService lessonService;
+    private final ProgressService progressService;
 
-    public ProgressController(LessonService lessonService) {
-        this.lessonService = lessonService;
+    public ProgressController(ProgressService progressService) {
+        this.progressService = progressService;
     }
 
     @GetMapping("/summary")
@@ -32,6 +32,6 @@ public class ProgressController {
     public ApiResponse<LearningProgressSummaryResponse> getSummary(
             @AuthenticationPrincipal AuthenticatedUser user
     ) {
-        return ApiResponse.ok(lessonService.getProgressSummary(user.learnerKey()));
+        return ApiResponse.ok(progressService.getProgressSummary(user.learnerKey()));
     }
 }

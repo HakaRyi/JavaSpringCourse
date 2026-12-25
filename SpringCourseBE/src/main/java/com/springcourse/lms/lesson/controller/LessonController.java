@@ -6,6 +6,7 @@ import com.springcourse.lms.lesson.dto.LessonProgressResponse;
 import com.springcourse.lms.lesson.dto.LessonSummaryResponse;
 import com.springcourse.lms.lesson.dto.UpdateLessonProgressRequest;
 import com.springcourse.lms.lesson.service.LessonService;
+import com.springcourse.lms.lesson.service.ProgressService;
 import com.springcourse.lms.auth.model.AuthenticatedUser;
 import com.springcourse.lms.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,9 +29,11 @@ import java.util.List;
 public class LessonController {
 
     private final LessonService lessonService;
+    private final ProgressService progressService;
 
-    public LessonController(LessonService lessonService) {
+    public LessonController(LessonService lessonService, ProgressService progressService) {
         this.lessonService = lessonService;
+        this.progressService = progressService;
     }
 
     @GetMapping("/courses/{courseSlug}/lessons")
@@ -67,7 +70,7 @@ public class LessonController {
     ) {
         return ApiResponse.ok(
                 "Đã cập nhật tiến độ học tập",
-                lessonService.updateProgress(slug, user.learnerKey(), request)
+                progressService.updateProgress(slug, user.learnerKey(), request)
         );
     }
 }
