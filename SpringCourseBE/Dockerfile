@@ -2,9 +2,21 @@
 FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 
-COPY pom.xml ./
-RUN mvn dependency:go-offline -B
+# Use Google Cloud Storage Maven Central mirror to avoid 429 rate limits on shared build IPs
+RUN mkdir -p /root/.m2 && cat <<'EOF' > /root/.m2/settings.xml
+<settings>
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <name>GCS Maven Central mirror</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
+EOF
 
+COPY pom.xml ./
 COPY src ./src
 RUN mvn package -DskipTests -B
 
