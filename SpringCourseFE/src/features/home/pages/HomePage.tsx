@@ -22,9 +22,9 @@ export function HomePage() {
   const { data: courses, isLoading: coursesLoading } = useCourses();
   const { data: progress, isLoading: progressLoading } = useProgressSummary();
 
-  const totalHours = courses?.reduce((sum, item) => sum + (item.durationHours ?? 0), 0) ?? 43;
+  const totalHours = courses?.reduce((sum, item) => sum + (item.durationHours ?? 0), 0) ?? 47;
   const totalCoursesCount = courses?.length ?? 7;
-  const totalLessons = progress?.totalLessons ?? 36;
+  const totalLessons = progress?.totalLessons ?? 41;
   const completedLessons = progress?.completedLessons ?? 0;
   const overallPercent = progress?.overallProgressPercent ?? 0;
 
@@ -79,7 +79,7 @@ export function HomePage() {
               {[
                 { label: `${totalCoursesCount} Mô-đun`, sub: 'Java Core → Production' },
                 { label: `${totalLessons} Bài học`, sub: '8 phần trực quan' },
-                { label: '72 Check-in', sub: 'Có gợi ý & đáp án' },
+                { label: `${totalLessons * 2} Check-in`, sub: 'Có gợi ý & đáp án' },
                 { label: `${totalHours} Giờ`, sub: 'Tự học chủ động' },
               ].map((stat) => (
                 <div

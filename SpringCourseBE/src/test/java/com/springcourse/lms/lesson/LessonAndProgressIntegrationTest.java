@@ -82,23 +82,23 @@ class LessonAndProgressIntegrationTest {
     }
 
     @Test
-    void curriculumContainsSevenCoursesThirtySixLessonsAndSeventyTwoCheckinsWithEightPartFramework() {
+    void curriculumContainsSevenCoursesFortyOneLessonsAndEightyTwoCheckinsWithEightPartFramework() {
         List<Course> courses = courseRepository.findByPublishedTrueOrderByModuleOrderAsc();
         assertThat(courses).hasSize(7);
 
         List<Lesson> allLessons = lessonRepository.findAllPublishedWithCourseOrdered();
-        assertThat(allLessons).hasSize(36);
+        assertThat(allLessons).hasSize(41);
 
         for (Course course : courses) {
             List<Lesson> courseLessons = lessonRepository.findByCourseIdAndPublishedTrueOrderByLessonOrderAsc(course.getId());
-            int expectedLessons = course.getModuleOrder() == 0 ? 6 : 5;
+            int expectedLessons = course.getModuleOrder() == 0 ? 11 : 5;
             assertThat(courseLessons)
                     .as("Course %s should have %d lessons", course.getSlug(), expectedLessons)
                     .hasSize(expectedLessons);
         }
 
         long totalCheckins = checkinRepository.count();
-        assertThat(totalCheckins).isEqualTo(72);
+        assertThat(totalCheckins).isEqualTo(82);
 
         for (Lesson lesson : allLessons) {
             String md = lesson.getContentMarkdown();
@@ -184,9 +184,9 @@ class LessonAndProgressIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + auth.accessToken()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalCourses").value(7))
-                .andExpect(jsonPath("$.data.totalLessons").value(36))
+                .andExpect(jsonPath("$.data.totalLessons").value(41))
                 .andExpect(jsonPath("$.data.completedLessons").value(1))
-                .andExpect(jsonPath("$.data.overallProgressPercent").value(3))
+                .andExpect(jsonPath("$.data.overallProgressPercent").value(2))
                 .andExpect(jsonPath("$.data.nextRecommendedLessonSlug").value("oop-interface-va-composition"))
                 .andExpect(jsonPath("$.data.courses[1].completedLessons").value(1))
                 .andExpect(jsonPath("$.data.courses[1].progressPercent").value(20));
