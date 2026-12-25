@@ -112,7 +112,7 @@ public class AuthController {
         return ResponseCookie.from(jwtProperties.refreshCookieName(), value)
                 .httpOnly(true)
                 .secure(jwtProperties.refreshCookieSecure())
-                .sameSite("Lax")
+                .sameSite(jwtProperties.refreshCookieSameSite())
                 .path(REFRESH_COOKIE_PATH)
                 .maxAge(maxAge)
                 .build();

@@ -8,6 +8,12 @@ public record JwtProperties(
         long accessTokenExpirationMs,
         long refreshTokenExpirationMs,
         String refreshCookieName,
-        boolean refreshCookieSecure
+        boolean refreshCookieSecure,
+        String refreshCookieSameSite
 ) {
+    public JwtProperties {
+        if (refreshCookieSameSite == null || refreshCookieSameSite.isBlank()) {
+            refreshCookieSameSite = "Lax";
+        }
+    }
 }
