@@ -1,0 +1,21 @@
+services:
+  ai-postgres:
+    image: postgres:16-alpine
+    container_name: ai-course-catalog-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${AI_POSTGRES_DB:-ai_course_catalog}
+      POSTGRES_USER: ${AI_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${AI_POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${AI_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - ai_course_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AI_POSTGRES_USER:-postgres} -d ${AI_POSTGRES_DB:-ai_course_catalog}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ai_course_postgres_data:
