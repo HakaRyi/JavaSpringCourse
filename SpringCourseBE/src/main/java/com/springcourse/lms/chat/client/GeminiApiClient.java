@@ -15,16 +15,24 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Component
 public class GeminiApiClient implements AiModelClient {
 
     private static final Logger log = LoggerFactory.getLogger(GeminiApiClient.class);
+    private static final List<String> FALLBACK_MODELS = List.of(
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-2.5-flash-lite"
+    );
 
     private final GeminiProperties geminiProperties;
     private final ObjectMapper objectMapper;
@@ -55,47 +63,100 @@ public class GeminiApiClient implements AiModelClient {
         }
 
         String baseUrl = normalizeBaseUrl(geminiProperties.getBaseUrl());
-        String model = geminiProperties.getModel().trim();
-        String endpoint = baseUrl + "/models/" + model + ":generateContent";
-
+        List<String> candidateModels = buildCandidateModels(geminiProperties.getModel());
         Map<String, Object> payload = buildRequestPayload(systemInstruction, turns);
 
-        String rawResponse;
-        try {
-            rawResponse = restClient.post()
-                    .uri(endpoint)
-                    .header("x-goog-api-key", apiKey.trim())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(payload)
-                    .retrieve()
-                    .body(String.class);
-        } catch (RestClientResponseException ex) {
-            log.error("Gemini API error status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
-            if (ex.getStatusCode().value() == 429) {
-                throw new AiServiceException(
-                        HttpStatus.TOO_MANY_REQUESTS,
-                        "Trợ lý AI đang đạt giới hạn lượt gọi. Vui lòng thử lại sau ít giây."
-                );
-            }
-            if (ex.getStatusCode().value() == 401 || ex.getStatusCode().value() == 403) {
+        RestClientResponseException lastNotFound = null;
+        String lastModel = candidateModels.get(0);
+
+        for (String model : candidateModels) {
+            lastModel = model;
+            URI endpoint = URI.create(baseUrl + "/models/" + model + ":generateContent");
+            try {
+                String rawResponse = restClient.post()
+                        .uri(endpoint)
+                        .header("x-goog-api-key", apiKey.trim())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(payload)
+                        .retrieve()
+                        .body(String.class);
+                return extractReplyText(rawResponse);
+            } catch (RestClientResponseException ex) {
+                int statusCode = ex.getStatusCode().value();
+                log.error("Gemini API error model={} status={} body={}", model, statusCode, ex.getResponseBodyAsString());
+                if (statusCode == 404) {
+                    lastNotFound = ex;
+                    log.warn("Gemini model '{}' returned 404; trying next fallback model if available", model);
+                    continue;
+                }
+                if (statusCode == 429) {
+                    throw new AiServiceException(
+                            HttpStatus.TOO_MANY_REQUESTS,
+                            "Trợ lý AI đang đạt giới hạn lượt gọi. Vui lòng thử lại sau ít giây."
+                    );
+                }
+                if (statusCode == 401 || statusCode == 403) {
+                    throw new AiServiceException(
+                            HttpStatus.BAD_GATEWAY,
+                            "Khóa GEMINI_API_KEY không hợp lệ hoặc không có quyền truy cập model " + model + "."
+                    );
+                }
                 throw new AiServiceException(
                         HttpStatus.BAD_GATEWAY,
-                        "Khóa GEMINI_API_KEY không hợp lệ hoặc không có quyền truy cập model " + model + "."
+                        "Không thể nhận phản hồi từ Gemini API (HTTP " + statusCode + ")."
+                );
+            } catch (RestClientException ex) {
+                log.error("Gemini API connection failed for model={}", model, ex);
+                throw new AiServiceException(
+                        HttpStatus.BAD_GATEWAY,
+                        "Kết nối tới Gemini API bị gián đoạn hoặc quá thời gian chờ. Vui lòng thử lại."
                 );
             }
-            throw new AiServiceException(
-                    HttpStatus.BAD_GATEWAY,
-                    "Không thể nhận phản hồi từ Gemini API (HTTP " + ex.getStatusCode().value() + ")."
-            );
-        } catch (RestClientException ex) {
-            log.error("Gemini API connection failed", ex);
-            throw new AiServiceException(
-                    HttpStatus.BAD_GATEWAY,
-                    "Kết nối tới Gemini API bị gián đoạn hoặc quá thời gian chờ. Vui lòng thử lại."
-            );
         }
 
-        return extractReplyText(rawResponse);
+        String detail = extractGeminiErrorMessage(lastNotFound);
+        throw new AiServiceException(
+                HttpStatus.BAD_GATEWAY,
+                "Model Gemini không khả dụng (" + lastModel + ", HTTP 404)"
+                        + (detail.isEmpty() ? ". Hãy kiểm tra biến GEMINI_MODEL trên Backend." : ": " + detail)
+        );
+    }
+
+    private List<String> buildCandidateModels(String configuredModel) {
+        Set<String> models = new LinkedHashSet<>();
+        String normalized = normalizeModelName(configuredModel);
+        if (!normalized.isEmpty()) {
+            models.add(normalized);
+        }
+        models.addAll(FALLBACK_MODELS);
+        return new ArrayList<>(models);
+    }
+
+    private String normalizeModelName(String model) {
+        if (model == null) {
+            return "";
+        }
+        String trimmed = model.trim();
+        if (trimmed.startsWith("models/")) {
+            trimmed = trimmed.substring("models/".length());
+        }
+        return trimmed;
+    }
+
+    private String extractGeminiErrorMessage(RestClientResponseException ex) {
+        if (ex == null) {
+            return "";
+        }
+        String body = ex.getResponseBodyAsString();
+        if (body == null || body.isBlank()) {
+            return "";
+        }
+        try {
+            JsonNode root = objectMapper.readTree(body);
+            return root.path("error").path("message").asText("").trim();
+        } catch (Exception ignored) {
+            return "";
+        }
     }
 
     private Map<String, Object> buildRequestPayload(String systemInstruction, List<ChatTurn> turns) {
