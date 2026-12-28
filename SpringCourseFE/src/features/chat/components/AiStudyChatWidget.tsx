@@ -226,8 +226,8 @@ export function AiStudyChatWidget() {
           aria-label="SpringLeaf AI Tutor Chat Box"
           className={`cartoon-border cartoon-shadow mb-3 flex flex-col overflow-hidden rounded-[24px] bg-[var(--bg-surface)] transition-all duration-200 ${
             isExpanded
-              ? 'h-[min(82vh,760px)] w-[calc(100vw-2rem)] sm:w-[540px]'
-              : 'h-[min(72vh,600px)] w-[calc(100vw-2rem)] sm:w-[400px]'
+              ? 'h-[min(88vh,820px)] w-[calc(100vw-2rem)] sm:w-[680px] lg:w-[760px]'
+              : 'h-[min(80vh,680px)] w-[calc(100vw-2rem)] sm:w-[480px] md:w-[540px]'
           }`}
         >
           {/* Header */}
@@ -335,7 +335,7 @@ export function AiStudyChatWidget() {
             </div>
           ) : (
             <>
-              <div className="plum-scroll flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
+              <div className="no-scrollbar flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
                 {isLoadingHistory ? (
                   <div className="flex h-full items-center justify-center gap-2 text-xs font-medium text-[var(--text-muted)]">
                     <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
@@ -487,7 +487,7 @@ export function AiStudyChatWidget() {
                         ? 'Nhập phần kiến thức muốn AI soạn thành note...'
                         : 'Đặt câu hỏi cho AI (Enter gửi, Shift+Enter xuống dòng)...'
                     }
-                    className="cartoon-border max-h-28 min-h-[40px] flex-1 resize-none rounded-2xl bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/70 focus:outline-none focus:ring-2 focus:ring-spring-leaf"
+                    className="cartoon-border no-scrollbar max-h-28 min-h-[40px] flex-1 resize-none rounded-2xl bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/70 focus:outline-none focus:ring-2 focus:ring-spring-leaf"
                   />
 
                   <button
