@@ -179,13 +179,13 @@ export function LessonReaderPage() {
         {sidebarOpen && <div className="mb-6 lg:hidden">{sidebar}</div>}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Desktop Sidebar */}
-          <aside className="hidden lg:block lg:col-span-3">
+          {/* Desktop Sidebar (right side so AI chat overlays sidebar instead of lesson content) */}
+          <aside className="hidden lg:order-2 lg:block lg:col-span-3">
             <div className="sticky top-24">{sidebar}</div>
           </aside>
 
           {/* Lesson Body */}
-          <main className="min-w-0 space-y-8 lg:col-span-9">
+          <main className="min-w-0 space-y-8 lg:order-1 lg:col-span-9">
             {/* Lesson Header Card */}
             <header className="cartoon-border cartoon-shadow rounded-[24px] bg-[var(--bg-surface)] p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
