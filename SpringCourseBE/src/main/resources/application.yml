@@ -30,3 +30,9 @@ app:
     refresh-cookie-name: ${JWT_REFRESH_COOKIE_NAME:springleaf_refresh_token}
     refresh-cookie-secure: ${JWT_REFRESH_COOKIE_SECURE:false}
     refresh-cookie-same-site: ${JWT_REFRESH_COOKIE_SAME_SITE:Lax}
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.5-flash}
+      base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+      timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:45}

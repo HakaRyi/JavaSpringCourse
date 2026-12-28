@@ -50,6 +50,13 @@ export function LessonReaderPage() {
     }
   }, [lesson?.slug, lesson?.progress?.learnerKey]);
 
+  useEffect(() => {
+    const syncedNotes = lesson?.progress?.personalNotes;
+    if (syncedNotes !== undefined) {
+      setPersonalNotes(syncedNotes ?? '');
+    }
+  }, [lesson?.progress?.personalNotes]);
+
   const handleSaveNotes = () => {
     if (!lesson) return;
     setFeedback(null);

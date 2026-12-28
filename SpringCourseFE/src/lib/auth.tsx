@@ -53,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     queryClient.removeQueries({ queryKey: ['progress-summary'] });
     queryClient.removeQueries({ queryKey: ['lesson'] });
+    queryClient.removeQueries({ queryKey: ['ai-chat'] });
     queryClient.invalidateQueries({ queryKey: ['courses'] });
     queryClient.invalidateQueries({ queryKey: ['course'] });
     queryClient.invalidateQueries({ queryKey: ['course-lessons'] });

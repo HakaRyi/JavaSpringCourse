@@ -90,7 +90,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/auth/me",
                                 "/api/v1/lessons/**",
-                                "/api/v1/progress/**"
+                                "/api/v1/progress/**",
+                                "/api/v1/chat/**"
                         ).authenticated()
                         .anyRequest().authenticated()
                 )

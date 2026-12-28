@@ -22,3 +22,9 @@ app:
     refresh-token-expiration-ms: 604800000
     refresh-cookie-name: springleaf_refresh_token
     refresh-cookie-secure: false
+  ai:
+    gemini:
+      api-key: test-gemini-api-key
+      model: gemini-2.5-flash
+      base-url: https://generativelanguage.googleapis.com/v1beta
+      timeout-seconds: 10

@@ -2,6 +2,7 @@ package com.springcourse.lms.common.exception;
 
 import com.springcourse.lms.auth.exception.EmailAlreadyExistsException;
 import com.springcourse.lms.auth.exception.UnauthorizedException;
+import com.springcourse.lms.chat.exception.AiServiceException;
 import com.springcourse.lms.common.response.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnauthorized(UnauthorizedException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AiServiceException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAiService(AiServiceException ex) {
+        return ResponseEntity.status(ex.getStatus())
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
