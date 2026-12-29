@@ -3,17 +3,21 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   CheckCircle2,
   ChevronRight,
   Circle,
+  ClipboardCheck,
   Clock,
   Cpu,
   GraduationCap,
   Play,
   ShieldAlert,
+  Target,
 } from 'lucide-react';
 import { useCourseDetail } from '../hooks/useCourses';
+import { useCourseQuizzes } from '../../quizzes/hooks/useQuizzes';
 import {
   COURSE_LEVEL_META,
   getCourseThumbnail,
@@ -24,6 +28,7 @@ import {
 export function CourseDetailPage() {
   const { slug } = useParams();
   const { data: course, isLoading, isError } = useCourseDetail(slug);
+  const { data: courseQuizzes } = useCourseQuizzes(slug);
 
   if (isLoading) {
     return (
@@ -206,58 +211,163 @@ export function CourseDetailPage() {
               </div>
 
               <div className="mt-5 space-y-3.5">
-                {course.lessons.map((lesson) => (
-                  <Link
-                    key={lesson.id}
-                    to={`/lessons/${lesson.slug}`}
-                    className={`cartoon-border cartoon-card-interactive group flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-start ${
-                      lesson.completed
-                        ? 'bg-[var(--accent-success-soft)]/50'
-                        : 'bg-[var(--bg-surface-low)]'
-                    }`}
-                  >
-                    <div className="flex shrink-0 items-center gap-3 sm:pt-0.5">
-                      {lesson.completed ? (
-                        <CheckCircle2 className="h-6 w-6 text-[var(--accent-primary)]" />
-                      ) : (
-                        <Circle className="h-6 w-6 text-[var(--text-muted)]" />
-                      )}
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] font-[var(--font-display)] text-sm text-[var(--text-heading)]">
-                        {course.moduleOrder}.{lesson.lessonOrder}
-                      </span>
-                    </div>
+                {course.lessons.map((lesson) => {
+                  const checkpoints = (courseQuizzes ?? []).filter(
+                    (q) =>
+                      q.quizType === 'MINI_QUIZ' &&
+                      q.afterLessonOrder === lesson.lessonOrder,
+                  );
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-[var(--font-display)] text-lg leading-snug text-[var(--text-heading)] group-hover:text-[var(--accent-primary)] transition-colors">
-                          {lesson.title}
+                  return (
+                    <div key={lesson.id} className="space-y-3">
+                      <Link
+                        to={`/lessons/${lesson.slug}`}
+                        className={`cartoon-border cartoon-card-interactive group flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-start ${
+                          lesson.completed
+                            ? 'bg-[var(--accent-success-soft)]/50'
+                            : 'bg-[var(--bg-surface-low)]'
+                        }`}
+                      >
+                        <div className="flex shrink-0 items-center gap-3 sm:pt-0.5">
+                          {lesson.completed ? (
+                            <CheckCircle2 className="h-6 w-6 text-[var(--accent-primary)]" />
+                          ) : (
+                            <Circle className="h-6 w-6 text-[var(--text-muted)]" />
+                          )}
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] font-[var(--font-display)] text-sm text-[var(--text-heading)]">
+                            {course.moduleOrder}.{lesson.lessonOrder}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-[var(--font-display)] text-lg leading-snug text-[var(--text-heading)] group-hover:text-[var(--accent-primary)] transition-colors">
+                              {lesson.title}
+                            </h3>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
+                              <Clock className="h-3 w-3" />
+                              {lesson.estimatedMinutes} phút
+                            </span>
+                          </div>
+
+                          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                            {lesson.summary}
+                          </p>
+
+                          <div className="mt-2.5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
+                            <span className="font-bold text-[var(--accent-primary)]">
+                              Bài toán đặt ra:{' '}
+                            </span>
+                            {lesson.problemStatement}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end sm:self-center">
+                          <span className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-transform">
+                            <span>{lesson.completed ? 'Xem lại' : 'Học ngay'}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </Link>
+
+                      {checkpoints.map((quiz) => (
+                        <Link
+                          key={quiz.id}
+                          to={`/quizzes/${quiz.slug}`}
+                          className={`cartoon-border cartoon-card-interactive ml-3 flex flex-col gap-3 rounded-2xl border-dashed p-4 sm:ml-8 sm:flex-row sm:items-center ${
+                            quiz.passed
+                              ? 'bg-[var(--accent-success-soft)]/60'
+                              : 'bg-[var(--accent-secondary-bg)]/55'
+                          }`}
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)]">
+                            {quiz.passed ? (
+                              <CheckCircle2 className="h-5 w-5 text-[var(--accent-primary)]" />
+                            ) : (
+                              <ClipboardCheck className="h-5 w-5 text-[var(--accent-primary)]" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center rounded-full border border-[var(--border-ink)] bg-[#241041] px-2 py-0.5 text-[10px] font-bold uppercase text-[#f7edff]">
+                                Mini-quiz ôn tập
+                              </span>
+                              <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                                {quiz.questionCount} câu · Phản hồi ngay
+                              </span>
+                              {quiz.attemptsCount > 0 && quiz.bestScorePercent !== null && (
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    quiz.passed
+                                      ? 'bg-[var(--accent-success-soft)] text-[var(--accent-success-text)]'
+                                      : 'bg-[var(--accent-warning-bg)] text-[var(--accent-warning-text)]'
+                                  }`}
+                                >
+                                  {quiz.passed ? 'Đã đạt' : 'Cao nhất'}: {quiz.bestScorePercent}%
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="mt-1 font-[var(--font-display)] text-base text-[var(--text-heading)]">
+                              {quiz.title}
+                            </h4>
+                          </div>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-primary)] border-2 border-[var(--border-ink)]">
+                            <span>{quiz.attemptsCount > 0 ? 'Làm lại' : 'Làm mini-quiz'}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  );
+                })}
+
+                {/* Standalone Module Exam Card */}
+                {(courseQuizzes ?? [])
+                  .filter((q) => q.quizType === 'EXAM')
+                  .map((exam) => (
+                    <Link
+                      key={exam.id}
+                      to={`/exams/${exam.slug}`}
+                      className="cartoon-border cartoon-shadow-green cartoon-card-interactive mt-4 flex flex-col gap-4 rounded-2xl bg-[var(--bg-band-plum)] p-5 text-white sm:flex-row sm:items-center"
+                    >
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#f7edff] bg-spring-leaf text-[#181d17]">
+                        <Award className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-spring-leaf px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#181d17]">
+                            Bài kiểm tra tổng hợp
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                            <ClipboardCheck className="h-3.5 w-3.5" />
+                            {exam.questionCount} câu
+                          </span>
+                          {exam.timeLimitMinutes && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                              <Clock className="h-3.5 w-3.5" />
+                              {exam.timeLimitMinutes} phút
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                            <Target className="h-3.5 w-3.5" />
+                            Đạt ≥ {exam.passScorePercent}%
+                          </span>
+                        </div>
+                        <h3 className="mt-1.5 font-[var(--font-display)] text-lg text-white">
+                          {exam.title}
                         </h3>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)] border border-[var(--border-subtle)] shrink-0">
-                          <Clock className="h-3 w-3" />
-                          {lesson.estimatedMinutes} phút
-                        </span>
+                        {exam.attemptsCount > 0 && exam.bestScorePercent !== null && (
+                          <p className="mt-1 text-xs font-bold text-spring-leaf">
+                            Điểm cao nhất: {exam.bestScorePercent}% ({exam.attemptsCount} lần làm)
+                          </p>
+                        )}
                       </div>
-
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                        {lesson.summary}
-                      </p>
-
-                      <div className="mt-2.5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
-                        <span className="font-bold text-[var(--accent-primary)]">
-                          Bài toán đặt ra:{' '}
-                        </span>
-                        {lesson.problemStatement}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end sm:self-center">
-                      <span className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-transform">
-                        <span>{lesson.completed ? 'Xem lại' : 'Học ngay'}</span>
+                      <span className="cartoon-btn-on-plum inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[#f7edff] bg-spring-leaf px-5 py-2.5 text-xs font-bold text-[#181d17]">
+                        <span>{exam.attemptsCount > 0 ? 'Làm lại' : 'Bắt đầu thi'}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  ))}
               </div>
             </section>
           </div>

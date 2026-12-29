@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Circle, X } from 'lucide-react';
+import { ArrowLeft, Award, CheckCircle2, Circle, ClipboardCheck, X } from 'lucide-react';
 import type { LessonSummary } from '../types';
+import type { QuizSummary } from '../../quizzes/types';
 
 interface LessonSidebarProps {
   courseSlug: string;
@@ -8,6 +9,7 @@ interface LessonSidebarProps {
   courseTitle: string;
   currentLessonSlug: string;
   siblingLessons?: LessonSummary[];
+  courseQuizzes?: QuizSummary[];
   onCloseMobile: () => void;
 }
 
@@ -17,6 +19,7 @@ export function LessonSidebar({
   courseTitle,
   currentLessonSlug,
   siblingLessons,
+  courseQuizzes,
   onCloseMobile,
 }: LessonSidebarProps) {
   const courseCompletedCount =
@@ -26,6 +29,7 @@ export function LessonSidebar({
     courseTotalCount > 0
       ? Math.round((courseCompletedCount * 100) / courseTotalCount)
       : 0;
+  const moduleExam = courseQuizzes?.find((q) => q.quizType === 'EXAM');
 
   return (
     <div className="cartoon-border cartoon-shadow rounded-[22px] bg-[var(--bg-surface)] p-4">
@@ -71,32 +75,75 @@ export function LessonSidebar({
       <nav className="mt-4 space-y-1.5" aria-label="Bài học trong mô-đun">
         {(siblingLessons ?? []).map((item) => {
           const active = item.slug === currentLessonSlug;
+          const checkpoints = (courseQuizzes ?? []).filter(
+            (q) => q.quizType === 'MINI_QUIZ' && q.afterLessonOrder === item.lessonOrder,
+          );
           return (
-            <Link
-              key={item.id}
-              to={`/lessons/${item.slug}`}
-              className={`flex items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-xs transition-colors ${
-                active
-                  ? 'border-[var(--border-ink)] bg-[var(--accent-secondary-bg)] font-bold text-[var(--accent-secondary-text)]'
-                  : 'border-transparent hover:bg-[var(--bg-surface-low)] text-[var(--text-primary)]'
-              }`}
-            >
-              {item.completed ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-              ) : (
-                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="leading-snug">
-                  {courseModuleOrder}.{item.lessonOrder} {item.title}
-                </p>
-                <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
-                  {item.estimatedMinutes} phút
-                </p>
-              </div>
-            </Link>
+            <div key={item.id} className="space-y-1">
+              <Link
+                to={`/lessons/${item.slug}`}
+                className={`flex items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-xs transition-colors ${
+                  active
+                    ? 'border-[var(--border-ink)] bg-[var(--accent-secondary-bg)] font-bold text-[var(--accent-secondary-text)]'
+                    : 'border-transparent hover:bg-[var(--bg-surface-low)] text-[var(--text-primary)]'
+                }`}
+              >
+                {item.completed ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                ) : (
+                  <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="leading-snug">
+                    {courseModuleOrder}.{item.lessonOrder} {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                    {item.estimatedMinutes} phút
+                  </p>
+                </div>
+              </Link>
+
+              {checkpoints.map((quiz) => (
+                <Link
+                  key={quiz.id}
+                  to={`/quizzes/${quiz.slug}`}
+                  className="ml-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--border-ink)]/50 bg-[var(--bg-surface-low)] px-2.5 py-2 text-[11px] font-semibold text-[var(--text-heading)] transition-colors hover:bg-[var(--accent-success-soft)]/50"
+                >
+                  {quiz.passed ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                  ) : (
+                    <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="leading-snug">{quiz.title}</p>
+                    <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                      {quiz.questionCount} câu
+                      {quiz.bestScorePercent !== null ? ` · Cao nhất ${quiz.bestScorePercent}%` : ''}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           );
         })}
+
+        {moduleExam && (
+          <Link
+            to={`/exams/${moduleExam.slug}`}
+            className="cartoon-border mt-3 flex items-center gap-2 rounded-xl bg-[var(--bg-band-plum)] px-3 py-2.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"
+          >
+            <Award className="h-4 w-4 shrink-0 text-spring-leaf" />
+            <div className="min-w-0 flex-1">
+              <p className="leading-snug">Bài kiểm tra Mô-đun</p>
+              <p className="text-[10px] font-medium text-[#d4bcf7]">
+                {moduleExam.questionCount} câu
+                {moduleExam.bestScorePercent !== null
+                  ? ` · Cao nhất ${moduleExam.bestScorePercent}%`
+                  : ` · Đạt ≥ ${moduleExam.passScorePercent}%`}
+              </p>
+            </div>
+          </Link>
+        )}
       </nav>
     </div>
   );

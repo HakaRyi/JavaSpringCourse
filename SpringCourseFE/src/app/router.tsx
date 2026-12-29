@@ -6,6 +6,8 @@ import { CoursesPage } from '../features/courses/pages/CoursesPage';
 import { CourseDetailPage } from '../features/courses/pages/CourseDetailPage';
 import { LessonReaderPage } from '../features/lessons/pages/LessonReaderPage';
 import { AuthPage } from '../features/auth/pages/AuthPage';
+import { ExamsPage } from '../features/quizzes/pages/ExamsPage';
+import { QuizRunnerPage } from '../features/quizzes/pages/QuizRunnerPage';
 
 function NotFoundPage() {
   return (
@@ -73,6 +75,26 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <LessonReaderPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'exams',
+        element: <ExamsPage />,
+      },
+      {
+        path: 'exams/:slug',
+        element: (
+          <ProtectedRoute>
+            <QuizRunnerPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'quizzes/:slug',
+        element: (
+          <ProtectedRoute>
+            <QuizRunnerPage />
           </ProtectedRoute>
         ),
       },

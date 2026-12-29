@@ -109,6 +109,9 @@ export function Navbar() {
           <NavLink to="/courses" className={navLinkClass}>
             Khóa học &amp; Lộ trình
           </NavLink>
+          <NavLink to="/exams" className={navLinkClass}>
+            Bài kiểm tra
+          </NavLink>
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
@@ -234,6 +237,13 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
             >
               Khóa học &amp; Lộ trình
+            </NavLink>
+            <NavLink
+              to="/exams"
+              className={navLinkClass}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Bài kiểm tra
             </NavLink>
 
             {isAuthenticated ? (

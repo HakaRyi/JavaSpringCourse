@@ -85,11 +85,14 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/courses",
                                 "/api/v1/courses/*",
-                                "/api/v1/courses/*/lessons"
+                                "/api/v1/courses/*/lessons",
+                                "/api/v1/courses/*/quizzes",
+                                "/api/v1/quizzes"
                         ).permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/me",
                                 "/api/v1/lessons/**",
+                                "/api/v1/quizzes/**",
                                 "/api/v1/progress/**",
                                 "/api/v1/chat/**"
                         ).authenticated()
