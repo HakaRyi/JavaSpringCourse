@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import axios from 'axios';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   Award,
+  BookOpen,
   CheckCircle2,
   ChevronRight,
   Clock,
   Filter,
   History,
+  Lock,
   Play,
   RotateCcw,
   Shuffle,
@@ -17,6 +20,7 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react';
+import { extractApiError } from '../../../lib/api';
 import {
   useCourseQuizzes,
   useQuizAttemptDetail,
@@ -44,7 +48,7 @@ function shuffleQuestions(list: QuizQuestion[]): QuizQuestion[] {
 
 export function QuizRunnerPage() {
   const { slug } = useParams();
-  const { data: quiz, isLoading, isError } = useQuizDetail(slug);
+  const { data: quiz, isLoading, isError, error } = useQuizDetail(slug);
   const { data: courseLessons } = useCourseLessons(quiz?.courseSlug);
   const { data: courseQuizzes } = useCourseQuizzes(quiz?.courseSlug);
   const submitAttempt = useSubmitQuizAttempt(slug);
@@ -230,6 +234,44 @@ export function QuizRunnerPage() {
   }
 
   if (isError || !quiz) {
+    const isLocked = axios.isAxiosError(error) && error.response?.status === 403;
+    if (isLocked) {
+      return (
+        <div className="mx-auto max-w-[720px] px-4 py-16 sm:px-6">
+          <div className="cartoon-border cartoon-shadow flex flex-col items-center rounded-[24px] bg-[var(--bg-surface)] p-10 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--accent-warning-bg)]">
+              <Lock className="h-7 w-7 text-amber-600" />
+            </div>
+            <h1 className="mt-4 font-[var(--font-display)] text-2xl text-[var(--text-heading)]">
+              Bài kiểm tra chưa được mở khóa
+            </h1>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+              {extractApiError(
+                error,
+                'Bạn cần hoàn thành toàn bộ bài học của khóa học liên kết trước khi làm bài kiểm tra này.',
+              )}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/courses"
+                className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-bold text-[var(--accent-on-primary)]"
+              >
+                <BookOpen className="h-4 w-4" />
+                Đi tới khóa học
+              </Link>
+              <Link
+                to="/exams"
+                className="cartoon-btn cartoon-border inline-flex items-center gap-2 rounded-full bg-[var(--bg-surface-low)] px-5 py-2.5 text-sm font-bold text-[var(--text-heading)]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Về danh sách bài kiểm tra
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="mx-auto max-w-[720px] px-4 py-16 sm:px-6">
         <div className="cartoon-border cartoon-shadow flex flex-col items-center rounded-[24px] bg-[var(--bg-surface)] p-10 text-center">
@@ -734,13 +776,23 @@ export function QuizRunnerPage() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 ) : isMiniQuiz && courseExam ? (
-                  <Link
-                    to={`/exams/${courseExam.slug}`}
-                    className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-bold text-[var(--accent-on-primary)]"
-                  >
-                    <span>Làm bài kiểm tra mô-đun</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  courseExam.unlocked ? (
+                    <Link
+                      to={`/exams/${courseExam.slug}`}
+                      className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-bold text-[var(--accent-on-primary)]"
+                    >
+                      <span>Làm bài kiểm tra mô-đun</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/courses/${quiz.courseSlug}`}
+                      className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-bold text-[var(--accent-on-primary)]"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      <span>Hoàn thành khóa học để mở bài kiểm tra</span>
+                    </Link>
+                  )
                 ) : (
                   <Link
                     to="/exams"

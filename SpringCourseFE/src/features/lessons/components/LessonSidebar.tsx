@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Award, CheckCircle2, Circle, ClipboardCheck, X } from 'lucide-react';
+import { ArrowLeft, Award, CheckCircle2, Circle, ClipboardCheck, Lock, X } from 'lucide-react';
 import type { LessonSummary } from '../types';
 import type { QuizSummary } from '../../quizzes/types';
 
@@ -103,47 +103,77 @@ export function LessonSidebar({
                 </div>
               </Link>
 
-              {checkpoints.map((quiz) => (
-                <Link
-                  key={quiz.id}
-                  to={`/quizzes/${quiz.slug}`}
-                  className="ml-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--border-ink)]/50 bg-[var(--bg-surface-low)] px-2.5 py-2 text-[11px] font-semibold text-[var(--text-heading)] transition-colors hover:bg-[var(--accent-success-soft)]/50"
-                >
-                  {quiz.passed ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-                  ) : (
-                    <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="leading-snug">{quiz.title}</p>
-                    <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
-                      {quiz.questionCount} câu
-                      {quiz.bestScorePercent !== null ? ` · Cao nhất ${quiz.bestScorePercent}%` : ''}
-                    </p>
+              {checkpoints.map((quiz) =>
+                quiz.unlocked ? (
+                  <Link
+                    key={quiz.id}
+                    to={`/quizzes/${quiz.slug}`}
+                    className="ml-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--border-ink)]/50 bg-[var(--bg-surface-low)] px-2.5 py-2 text-[11px] font-semibold text-[var(--text-heading)] transition-colors hover:bg-[var(--accent-success-soft)]/50"
+                  >
+                    {quiz.passed ? (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                    ) : (
+                      <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="leading-snug">{quiz.title}</p>
+                      <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                        {quiz.questionCount} câu
+                        {quiz.bestScorePercent !== null ? ` · Cao nhất ${quiz.bestScorePercent}%` : ''}
+                      </p>
+                    </div>
+                  </Link>
+                ) : (
+                  <div
+                    key={quiz.id}
+                    className="ml-3 flex items-start gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface-low)]/70 px-2.5 py-2 text-[11px] font-semibold text-[var(--text-muted)]"
+                    title="Hoàn thành các bài học trước checkpoint để mở khóa mini-quiz"
+                  >
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    <div className="min-w-0 flex-1">
+                      <p className="leading-snug">{quiz.title}</p>
+                      <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                        Hoàn thành đến Bài {quiz.afterLessonOrder ?? courseTotalCount} để mở khóa
+                      </p>
+                    </div>
                   </div>
-                </Link>
-              ))}
+                ),
+              )}
             </div>
           );
         })}
 
-        {moduleExam && (
-          <Link
-            to={`/exams/${moduleExam.slug}`}
-            className="cartoon-border mt-3 flex items-center gap-2 rounded-xl bg-[var(--bg-band-plum)] px-3 py-2.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"
-          >
-            <Award className="h-4 w-4 shrink-0 text-spring-leaf" />
-            <div className="min-w-0 flex-1">
-              <p className="leading-snug">Bài kiểm tra Mô-đun</p>
-              <p className="text-[10px] font-medium text-[#d4bcf7]">
-                {moduleExam.questionCount} câu
-                {moduleExam.bestScorePercent !== null
-                  ? ` · Cao nhất ${moduleExam.bestScorePercent}%`
-                  : ` · Đạt ≥ ${moduleExam.passScorePercent}%`}
-              </p>
+        {moduleExam &&
+          (moduleExam.unlocked ? (
+            <Link
+              to={`/exams/${moduleExam.slug}`}
+              className="cartoon-border mt-3 flex items-center gap-2 rounded-xl bg-[var(--bg-band-plum)] px-3 py-2.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"
+            >
+              <Award className="h-4 w-4 shrink-0 text-spring-leaf" />
+              <div className="min-w-0 flex-1">
+                <p className="leading-snug">Bài kiểm tra Mô-đun</p>
+                <p className="text-[10px] font-medium text-[#d4bcf7]">
+                  {moduleExam.questionCount} câu
+                  {moduleExam.bestScorePercent !== null
+                    ? ` · Cao nhất ${moduleExam.bestScorePercent}%`
+                    : ` · Đạt ≥ ${moduleExam.passScorePercent}%`}
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <div
+              className="cartoon-border mt-3 flex items-center gap-2 rounded-xl border-dashed bg-[var(--bg-surface-low)] px-3 py-2.5 text-xs font-bold text-[var(--text-muted)]"
+              title="Hoàn thành toàn bộ bài học của khóa học để mở khóa bài kiểm tra"
+            >
+              <Lock className="h-4 w-4 shrink-0 text-amber-500" />
+              <div className="min-w-0 flex-1">
+                <p className="leading-snug text-[var(--text-heading)]">Bài kiểm tra Mô-đun</p>
+                <p className="text-[10px] font-medium text-[var(--text-muted)]">
+                  Hoàn thành {moduleExam.courseCompletedLessons}/{moduleExam.courseTotalLessons} bài để mở khóa
+                </p>
+              </div>
             </div>
-          </Link>
-        )}
+          ))}
       </nav>
     </div>
   );

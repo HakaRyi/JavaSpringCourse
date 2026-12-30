@@ -25,13 +25,19 @@ type TrackFilter = 'ALL' | 'SPRING' | 'AI';
 function ExamCard({ exam }: { exam: QuizSummary }) {
   const levelMeta = COURSE_LEVEL_META[exam.courseLevel];
   const hasAttempts = exam.attemptsCount > 0;
+  const courseProgressPercent =
+    exam.courseTotalLessons > 0
+      ? Math.round((exam.courseCompletedLessons * 100) / exam.courseTotalLessons)
+      : 0;
 
   return (
     <article
       className={`cartoon-border cartoon-card-interactive flex h-full flex-col rounded-[22px] p-5 ${
         exam.passed
           ? 'bg-[var(--accent-success-soft)]/35'
-          : 'bg-[var(--bg-surface)]'
+          : !exam.unlocked
+            ? 'bg-[var(--bg-surface)]/85'
+            : 'bg-[var(--bg-surface)]'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -51,6 +57,11 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
             <CheckCircle2 className="h-3.5 w-3.5" />
             Đã đạt
           </span>
+        ) : !exam.unlocked ? (
+          <span className="cartoon-border inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-low)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)]">
+            <Lock className="h-3.5 w-3.5 text-amber-500" />
+            Chưa mở khóa
+          </span>
         ) : hasAttempts ? (
           <span className="cartoon-border inline-flex items-center gap-1 rounded-full bg-[var(--accent-warning-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-warning-text)]">
             Chưa đạt
@@ -64,6 +75,30 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
       <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
         {exam.description}
       </p>
+
+      {/* Linked course progress */}
+      <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+          <span className="truncate text-[var(--text-muted)]">
+            Khóa học: {exam.courseTitle}
+          </span>
+          <span
+            className={`shrink-0 ${
+              exam.courseCompleted ? 'text-[var(--accent-primary)]' : 'text-[var(--text-heading)]'
+            }`}
+          >
+            {exam.courseCompletedLessons}/{exam.courseTotalLessons} bài
+          </span>
+        </div>
+        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full border border-[var(--border-ink)] bg-[var(--bg-surface)]">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${
+              exam.courseCompleted ? 'bg-spring-leaf' : 'bg-amber-400'
+            }`}
+            style={{ width: `${courseProgressPercent}%` }}
+          />
+        </div>
+      </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed border-[var(--border-subtle)] pt-3.5 text-xs font-semibold text-[var(--text-primary)]">
         <span className="inline-flex items-center gap-1">
@@ -98,20 +133,44 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
       )}
 
       <div className="mt-4 flex items-center gap-2">
-        <Link
-          to={`/exams/${exam.slug}`}
-          className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-bold text-[var(--accent-on-primary)]"
-        >
-          <span>{hasAttempts ? 'Làm lại bài kiểm tra' : 'Bắt đầu làm bài'}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-        <Link
-          to={`/courses/${exam.courseSlug}`}
-          className="cartoon-btn cartoon-border inline-flex items-center justify-center rounded-full bg-[var(--bg-surface-low)] px-3 py-2.5 text-xs font-bold text-[var(--text-heading)]"
-          title="Xem khóa học liên quan"
-        >
-          Ôn bài
-        </Link>
+        {exam.unlocked ? (
+          <>
+            <Link
+              to={`/exams/${exam.slug}`}
+              className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-bold text-[var(--accent-on-primary)]"
+            >
+              <span>{hasAttempts ? 'Làm lại bài kiểm tra' : 'Bắt đầu làm bài'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to={`/courses/${exam.courseSlug}`}
+              className="cartoon-btn cartoon-border inline-flex items-center justify-center rounded-full bg-[var(--bg-surface-low)] px-3 py-2.5 text-xs font-bold text-[var(--text-heading)]"
+              title="Xem khóa học liên quan"
+            >
+              Ôn bài
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link
+              to={`/courses/${exam.courseSlug}`}
+              className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-surface-low)] px-4 py-2.5 text-xs font-bold text-[var(--text-heading)] hover:bg-[var(--bg-surface-container)]"
+            >
+              <span>
+                {exam.courseCompletedLessons > 0
+                  ? 'Tiếp tục học để mở khóa'
+                  : 'Học khóa học để mở khóa'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <span
+              className="cartoon-border inline-flex items-center justify-center rounded-full bg-[var(--bg-surface-low)] px-3 py-2.5 text-xs font-bold text-[var(--text-muted)]"
+              title="Hoàn thành toàn bộ bài học của khóa học để mở khóa bài kiểm tra"
+            >
+              <Lock className="h-3.5 w-3.5" />
+            </span>
+          </>
+        )}
       </div>
     </article>
   );
@@ -169,9 +228,9 @@ export function ExamsPage() {
               Bài kiểm tra tổng hợp theo Mô-đun
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-              Mỗi bài kiểm tra gồm ít nhất 10 câu hỏi trắc nghiệm bám sát tình huống thực
-              tế. Nộp bài để nhận điểm số, giải thích chi tiết từng câu và lưu lịch sử ôn
-              tập không giới hạn số lần làm lại.
+              Mỗi bài kiểm tra gắn liền với một khóa học mô-đun và gồm ít nhất 10 câu hỏi
+              trắc nghiệm thực tế. Hãy hoàn thành <strong>100% bài học</strong> của khóa học
+              liên kết để mở khóa bài kiểm tra tương ứng.
             </p>
             {!isAuthenticated && (
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)]">

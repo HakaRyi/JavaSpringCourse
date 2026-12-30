@@ -4,6 +4,7 @@ import com.springcourse.lms.auth.exception.EmailAlreadyExistsException;
 import com.springcourse.lms.auth.exception.UnauthorizedException;
 import com.springcourse.lms.chat.exception.AiServiceException;
 import com.springcourse.lms.common.response.ApiResponse;
+import com.springcourse.lms.quiz.exception.QuizLockedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnauthorized(UnauthorizedException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(QuizLockedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleQuizLocked(QuizLockedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 

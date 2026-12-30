@@ -51,6 +51,9 @@ export function useUpdateLessonProgress(lessonSlug: string | undefined) {
       queryClient.invalidateQueries({ queryKey: ['course'] });
       queryClient.invalidateQueries({ queryKey: ['courses'] });
       queryClient.invalidateQueries({ queryKey: ['progress-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['course-quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['quiz'] });
     },
   });
 }

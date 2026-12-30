@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { useAuth } from '../../../lib/auth';
 import {
   fetchCourseQuizzes,
   fetchQuizAttemptDetail,
@@ -9,25 +11,37 @@ import {
 import type { SubmitQuizAttemptPayload } from '../types';
 
 export function useExams() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['quizzes', 'EXAM'],
+    queryKey: ['quizzes', 'EXAM', user?.id ?? 'guest'],
     queryFn: () => fetchQuizzes({ type: 'EXAM' }),
   });
 }
 
 export function useCourseQuizzes(courseSlug: string | undefined) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['course-quizzes', courseSlug],
+    queryKey: ['course-quizzes', courseSlug, user?.id ?? 'guest'],
     queryFn: () => fetchCourseQuizzes(courseSlug!),
     enabled: Boolean(courseSlug),
   });
 }
 
 export function useQuizDetail(slug: string | undefined) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['quiz', slug],
+    queryKey: ['quiz', slug, user?.id ?? 'guest'],
     queryFn: () => fetchQuizDetail(slug!),
     enabled: Boolean(slug),
+    retry: (failureCount, error) => {
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        if (status === 401 || status === 403 || status === 404) {
+          return false;
+        }
+      }
+      return failureCount < 2;
+    },
   });
 }
 

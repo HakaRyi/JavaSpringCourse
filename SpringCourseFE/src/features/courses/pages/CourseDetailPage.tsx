@@ -12,6 +12,7 @@ import {
   Clock,
   Cpu,
   GraduationCap,
+  Lock,
   Play,
   ShieldAlert,
   Target,
@@ -270,53 +271,87 @@ export function CourseDetailPage() {
                         </div>
                       </Link>
 
-                      {checkpoints.map((quiz) => (
-                        <Link
-                          key={quiz.id}
-                          to={`/quizzes/${quiz.slug}`}
-                          className={`cartoon-border cartoon-card-interactive ml-3 flex flex-col gap-3 rounded-2xl border-dashed p-4 sm:ml-8 sm:flex-row sm:items-center ${
-                            quiz.passed
-                              ? 'bg-[var(--accent-success-soft)]/60'
-                              : 'bg-[var(--accent-secondary-bg)]/55'
-                          }`}
-                        >
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)]">
-                            {quiz.passed ? (
-                              <CheckCircle2 className="h-5 w-5 text-[var(--accent-primary)]" />
-                            ) : (
-                              <ClipboardCheck className="h-5 w-5 text-[var(--accent-primary)]" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="inline-flex items-center rounded-full border border-[var(--border-ink)] bg-[#241041] px-2 py-0.5 text-[10px] font-bold uppercase text-[#f7edff]">
-                                Mini-quiz ôn tập
-                              </span>
-                              <span className="text-[11px] font-bold text-[var(--text-muted)]">
-                                {quiz.questionCount} câu · Phản hồi ngay
-                              </span>
-                              {quiz.attemptsCount > 0 && quiz.bestScorePercent !== null && (
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                    quiz.passed
-                                      ? 'bg-[var(--accent-success-soft)] text-[var(--accent-success-text)]'
-                                      : 'bg-[var(--accent-warning-bg)] text-[var(--accent-warning-text)]'
-                                  }`}
-                                >
-                                  {quiz.passed ? 'Đã đạt' : 'Cao nhất'}: {quiz.bestScorePercent}%
-                                </span>
+                      {checkpoints.map((quiz) =>
+                        quiz.unlocked ? (
+                          <Link
+                            key={quiz.id}
+                            to={`/quizzes/${quiz.slug}`}
+                            className={`cartoon-border cartoon-card-interactive ml-3 flex flex-col gap-3 rounded-2xl border-dashed p-4 sm:ml-8 sm:flex-row sm:items-center ${
+                              quiz.passed
+                                ? 'bg-[var(--accent-success-soft)]/60'
+                                : 'bg-[var(--accent-secondary-bg)]/55'
+                            }`}
+                          >
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)]">
+                              {quiz.passed ? (
+                                <CheckCircle2 className="h-5 w-5 text-[var(--accent-primary)]" />
+                              ) : (
+                                <ClipboardCheck className="h-5 w-5 text-[var(--accent-primary)]" />
                               )}
                             </div>
-                            <h4 className="mt-1 font-[var(--font-display)] text-base text-[var(--text-heading)]">
-                              {quiz.title}
-                            </h4>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center rounded-full border border-[var(--border-ink)] bg-[#241041] px-2 py-0.5 text-[10px] font-bold uppercase text-[#f7edff]">
+                                  Mini-quiz ôn tập
+                                </span>
+                                <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                                  {quiz.questionCount} câu · Phản hồi ngay
+                                </span>
+                                {quiz.attemptsCount > 0 && quiz.bestScorePercent !== null && (
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                      quiz.passed
+                                        ? 'bg-[var(--accent-success-soft)] text-[var(--accent-success-text)]'
+                                        : 'bg-[var(--accent-warning-bg)] text-[var(--accent-warning-text)]'
+                                    }`}
+                                  >
+                                    {quiz.passed ? 'Đã đạt' : 'Cao nhất'}: {quiz.bestScorePercent}%
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="mt-1 font-[var(--font-display)] text-base text-[var(--text-heading)]">
+                                {quiz.title}
+                              </h4>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-primary)] border-2 border-[var(--border-ink)]">
+                              <span>{quiz.attemptsCount > 0 ? 'Làm lại' : 'Làm mini-quiz'}</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </span>
+                          </Link>
+                        ) : (
+                          <div
+                            key={quiz.id}
+                            className="cartoon-border ml-3 flex flex-col gap-3 rounded-2xl border-dashed bg-[var(--bg-surface-low)]/85 p-4 opacity-90 sm:ml-8 sm:flex-row sm:items-center"
+                          >
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-amber-500">
+                              <Lock className="h-5 w-5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center rounded-full border border-[var(--border-ink)] bg-[#241041] px-2 py-0.5 text-[10px] font-bold uppercase text-[#f7edff]">
+                                  Mini-quiz ôn tập
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-warning-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-warning-text)]">
+                                  <Lock className="h-3 w-3" />
+                                  Chưa mở khóa
+                                </span>
+                                <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                                  {quiz.questionCount} câu · Phản hồi ngay
+                                </span>
+                              </div>
+                              <h4 className="mt-1 font-[var(--font-display)] text-base text-[var(--text-heading)]">
+                                {quiz.title}
+                              </h4>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--text-muted)]">
+                              <Lock className="h-3 w-3 text-amber-500" />
+                              <span>
+                                Hoàn thành Bài 1 → {quiz.afterLessonOrder ?? course.lessons.length} để mở khóa
+                              </span>
+                            </span>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent-primary)] border-2 border-[var(--border-ink)]">
-                            <span>{quiz.attemptsCount > 0 ? 'Làm lại' : 'Làm mini-quiz'}</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </span>
-                        </Link>
-                      ))}
+                        ),
+                      )}
                     </div>
                   );
                 })}
@@ -324,50 +359,97 @@ export function CourseDetailPage() {
                 {/* Standalone Module Exam Card */}
                 {(courseQuizzes ?? [])
                   .filter((q) => q.quizType === 'EXAM')
-                  .map((exam) => (
-                    <Link
-                      key={exam.id}
-                      to={`/exams/${exam.slug}`}
-                      className="cartoon-border cartoon-shadow-green cartoon-card-interactive mt-4 flex flex-col gap-4 rounded-2xl bg-[var(--bg-band-plum)] p-5 text-white sm:flex-row sm:items-center"
-                    >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#f7edff] bg-spring-leaf text-[#181d17]">
-                        <Award className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-spring-leaf px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#181d17]">
-                            Bài kiểm tra tổng hợp
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
-                            <ClipboardCheck className="h-3.5 w-3.5" />
-                            {exam.questionCount} câu
-                          </span>
-                          {exam.timeLimitMinutes && (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
-                              <Clock className="h-3.5 w-3.5" />
-                              {exam.timeLimitMinutes} phút
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
-                            <Target className="h-3.5 w-3.5" />
-                            Đạt ≥ {exam.passScorePercent}%
-                          </span>
+                  .map((exam) =>
+                    exam.unlocked ? (
+                      <Link
+                        key={exam.id}
+                        to={`/exams/${exam.slug}`}
+                        className="cartoon-border cartoon-shadow-green cartoon-card-interactive mt-4 flex flex-col gap-4 rounded-2xl bg-[var(--bg-band-plum)] p-5 text-white sm:flex-row sm:items-center"
+                      >
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#f7edff] bg-spring-leaf text-[#181d17]">
+                          <Award className="h-6 w-6" />
                         </div>
-                        <h3 className="mt-1.5 font-[var(--font-display)] text-lg text-white">
-                          {exam.title}
-                        </h3>
-                        {exam.attemptsCount > 0 && exam.bestScorePercent !== null && (
-                          <p className="mt-1 text-xs font-bold text-spring-leaf">
-                            Điểm cao nhất: {exam.bestScorePercent}% ({exam.attemptsCount} lần làm)
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full bg-spring-leaf px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#181d17]">
+                              Bài kiểm tra tổng hợp
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                              <ClipboardCheck className="h-3.5 w-3.5" />
+                              {exam.questionCount} câu
+                            </span>
+                            {exam.timeLimitMinutes && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                                <Clock className="h-3.5 w-3.5" />
+                                {exam.timeLimitMinutes} phút
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4bcf7]">
+                              <Target className="h-3.5 w-3.5" />
+                              Đạt ≥ {exam.passScorePercent}%
+                            </span>
+                          </div>
+                          <h3 className="mt-1.5 font-[var(--font-display)] text-lg text-white">
+                            {exam.title}
+                          </h3>
+                          {exam.attemptsCount > 0 && exam.bestScorePercent !== null && (
+                            <p className="mt-1 text-xs font-bold text-spring-leaf">
+                              Điểm cao nhất: {exam.bestScorePercent}% ({exam.attemptsCount} lần làm)
+                            </p>
+                          )}
+                        </div>
+                        <span className="cartoon-btn-on-plum inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[#f7edff] bg-spring-leaf px-5 py-2.5 text-xs font-bold text-[#181d17]">
+                          <span>{exam.attemptsCount > 0 ? 'Làm lại' : 'Bắt đầu thi'}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </Link>
+                    ) : (
+                      <div
+                        key={exam.id}
+                        className="cartoon-border mt-4 flex flex-col gap-4 rounded-2xl border-dashed bg-[var(--bg-surface-low)] p-5 sm:flex-row sm:items-center"
+                      >
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-amber-500">
+                          <Lock className="h-6 w-6" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-[var(--border-ink)] bg-[#241041] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#f7edff]">
+                              Bài kiểm tra tổng hợp
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-warning-bg)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent-warning-text)]">
+                              <Lock className="h-3 w-3" />
+                              Đang khóa · Hoàn thành {exam.courseCompletedLessons}/{exam.courseTotalLessons} bài
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                              <ClipboardCheck className="h-3.5 w-3.5" />
+                              {exam.questionCount} câu
+                            </span>
+                            {exam.timeLimitMinutes && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                                <Clock className="h-3.5 w-3.5" />
+                                {exam.timeLimitMinutes} phút
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1.5 font-[var(--font-display)] text-lg text-[var(--text-heading)]">
+                            {exam.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-[var(--text-muted)]">
+                            Hoàn thành toàn bộ bài học trong khóa học này để mở khóa bài kiểm tra.
                           </p>
+                        </div>
+                        {nextLesson && (
+                          <Link
+                            to={`/lessons/${nextLesson.slug}`}
+                            className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-5 py-2.5 text-xs font-bold text-[var(--text-heading)]"
+                          >
+                            <span>Học tiếp</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
                         )}
                       </div>
-                      <span className="cartoon-btn-on-plum inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-[#f7edff] bg-spring-leaf px-5 py-2.5 text-xs font-bold text-[#181d17]">
-                        <span>{exam.attemptsCount > 0 ? 'Làm lại' : 'Bắt đầu thi'}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </Link>
-                  ))}
+                    ),
+                  )}
               </div>
             </section>
           </div>

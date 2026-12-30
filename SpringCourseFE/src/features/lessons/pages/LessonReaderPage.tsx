@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Clock,
   List,
+  Lock,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -292,13 +293,17 @@ export function LessonReaderPage() {
               onToggleCompleted={handleToggleCompleted}
             />
 
-            {/* Mini-Quiz Checkpoint Callout (Soft checkpoint) */}
+            {/* Mini-Quiz Checkpoint Callout */}
             {checkpointQuiz && (
               <section className="cartoon-border cartoon-shadow rounded-[24px] bg-[var(--accent-secondary-bg)] p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1.5">
                     <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#241041] bg-[#241041] px-2.5 py-0.5 text-[11px] font-bold text-[#f7edff]">
-                      <ClipboardCheck className="h-3.5 w-3.5 text-spring-leaf" />
+                      {checkpointQuiz.unlocked ? (
+                        <ClipboardCheck className="h-3.5 w-3.5 text-spring-leaf" />
+                      ) : (
+                        <Lock className="h-3.5 w-3.5 text-amber-400" />
+                      )}
                       Checkpoint ôn tập cụm bài
                     </span>
                     <h2 className="font-[var(--font-display)] text-2xl text-[var(--text-heading)]">
@@ -309,15 +314,24 @@ export function LessonReaderPage() {
                       phản hồi ngay sau từng câu).
                     </p>
                   </div>
-                  <Link
-                    to={`/quizzes/${checkpointQuiz.slug}`}
-                    className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
-                  >
-                    <span>
-                      {checkpointQuiz.passed ? 'Làm lại Mini-quiz' : 'Làm Mini-quiz ngay'}
+                  {checkpointQuiz.unlocked ? (
+                    <Link
+                      to={`/quizzes/${checkpointQuiz.slug}`}
+                      className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
+                    >
+                      <span>
+                        {checkpointQuiz.passed ? 'Làm lại Mini-quiz' : 'Làm Mini-quiz ngay'}
+                      </span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <span className="cartoon-border inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--bg-surface)] px-5 py-3 text-xs font-bold text-[var(--text-muted)]">
+                      <Lock className="h-4 w-4 text-amber-500" />
+                      <span>
+                        Hoàn thành Bài 1 → {checkpointQuiz.afterLessonOrder ?? lesson.lessonOrder} để mở khóa
+                      </span>
                     </span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  )}
                 </div>
               </section>
             )}
@@ -340,24 +354,54 @@ export function LessonReaderPage() {
               )}
 
               {checkpointQuiz ? (
-                <div className="flex flex-col items-center gap-2 sm:items-end">
-                  <Link
-                    to={`/quizzes/${checkpointQuiz.slug}`}
-                    className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
-                  >
-                    <ClipboardCheck className="h-4 w-4" />
-                    <span>Làm Mini-quiz ôn tập</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  {lesson.nextLessonSlug && (
+                checkpointQuiz.unlocked ? (
+                  <div className="flex flex-col items-center gap-2 sm:items-end">
+                    <Link
+                      to={`/quizzes/${checkpointQuiz.slug}`}
+                      className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
+                    >
+                      <ClipboardCheck className="h-4 w-4" />
+                      <span>Làm Mini-quiz ôn tập</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    {lesson.nextLessonSlug && (
+                      <Link
+                        to={`/lessons/${lesson.nextLessonSlug}`}
+                        className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:underline"
+                      >
+                        Bỏ qua, sang bài tiếp theo →
+                      </Link>
+                    )}
+                  </div>
+                ) : lesson.nextLessonSlug ? (
+                  <div className="flex flex-col items-center gap-1.5 sm:items-end">
                     <Link
                       to={`/lessons/${lesson.nextLessonSlug}`}
-                      className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:underline"
+                      className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
                     >
-                      Bỏ qua, sang bài tiếp theo →
+                      <span>Bài tiếp theo</span>
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
-                  )}
-                </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                      <Lock className="h-3 w-3 text-amber-500" />
+                      Mini-quiz mở sau khi hoàn thành Bài 1 → {checkpointQuiz.afterLessonOrder ?? lesson.lessonOrder}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-1.5 sm:items-end">
+                    <Link
+                      to={`/courses/${lesson.courseSlug}`}
+                      className="cartoon-btn cartoon-border cartoon-shadow inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
+                    >
+                      <span>Quay lại khóa học</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                      <Lock className="h-3 w-3 text-amber-500" />
+                      Mini-quiz mở sau khi hoàn thành Bài 1 → {checkpointQuiz.afterLessonOrder ?? lesson.lessonOrder}
+                    </span>
+                  </div>
+                )
               ) : lesson.nextLessonSlug ? (
                 <Link
                   to={`/lessons/${lesson.nextLessonSlug}`}

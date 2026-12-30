@@ -23,6 +23,10 @@ public record QuizSummaryResponse(
         int attemptsCount,
         Integer bestScorePercent,
         boolean passed,
-        Instant lastAttemptAt
+        Instant lastAttemptAt,
+        int courseTotalLessons,
+        int courseCompletedLessons,
+        boolean courseCompleted,
+        boolean unlocked
 ) {
 }

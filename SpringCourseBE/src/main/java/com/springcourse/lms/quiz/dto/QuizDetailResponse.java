@@ -23,6 +23,10 @@ public record QuizDetailResponse(
         int attemptsCount,
         Integer bestScorePercent,
         boolean passed,
+        int courseTotalLessons,
+        int courseCompletedLessons,
+        boolean courseCompleted,
+        boolean unlocked,
         List<QuizQuestionResponse> questions,
         List<QuizAttemptSummaryResponse> recentAttempts
 ) {

@@ -21,6 +21,10 @@ export interface QuizSummary {
   bestScorePercent: number | null;
   passed: boolean;
   lastAttemptAt: string | null;
+  courseTotalLessons: number;
+  courseCompletedLessons: number;
+  courseCompleted: boolean;
+  unlocked: boolean;
 }
 
 export interface QuizOption {
@@ -65,6 +69,10 @@ export interface QuizDetail {
   attemptsCount: number;
   bestScorePercent: number | null;
   passed: boolean;
+  courseTotalLessons: number;
+  courseCompletedLessons: number;
+  courseCompleted: boolean;
+  unlocked: boolean;
   questions: QuizQuestion[];
   recentAttempts: QuizAttemptSummary[];
 }
