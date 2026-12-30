@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useExams } from '../hooks/useQuizzes';
-import type { QuizSummary } from '../types';
+import { isQuizUnlocked, type QuizSummary } from '../types';
 import { COURSE_LEVEL_META } from '../../courses/types';
 import { useAuth } from '../../../lib/auth';
 
@@ -25,17 +25,18 @@ type TrackFilter = 'ALL' | 'SPRING' | 'AI';
 function ExamCard({ exam }: { exam: QuizSummary }) {
   const levelMeta = COURSE_LEVEL_META[exam.courseLevel];
   const hasAttempts = exam.attemptsCount > 0;
+  const unlocked = isQuizUnlocked(exam);
+  const totalLessons = exam.courseTotalLessons ?? 0;
+  const completedLessons = exam.courseCompletedLessons ?? 0;
   const courseProgressPercent =
-    exam.courseTotalLessons > 0
-      ? Math.round((exam.courseCompletedLessons * 100) / exam.courseTotalLessons)
-      : 0;
+    totalLessons > 0 ? Math.round((completedLessons * 100) / totalLessons) : 0;
 
   return (
     <article
       className={`cartoon-border cartoon-card-interactive flex h-full flex-col rounded-[22px] p-5 ${
         exam.passed
           ? 'bg-[var(--accent-success-soft)]/35'
-          : !exam.unlocked
+          : !unlocked
             ? 'bg-[var(--bg-surface)]/85'
             : 'bg-[var(--bg-surface)]'
       }`}
@@ -57,7 +58,7 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
             <CheckCircle2 className="h-3.5 w-3.5" />
             Đã đạt
           </span>
-        ) : !exam.unlocked ? (
+        ) : !unlocked ? (
           <span className="cartoon-border inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-low)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)]">
             <Lock className="h-3.5 w-3.5 text-amber-500" />
             Chưa mở khóa
@@ -77,28 +78,30 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
       </p>
 
       {/* Linked course progress */}
-      <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] px-3 py-2.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-          <span className="truncate text-[var(--text-muted)]">
-            Khóa học: {exam.courseTitle}
-          </span>
-          <span
-            className={`shrink-0 ${
-              exam.courseCompleted ? 'text-[var(--accent-primary)]' : 'text-[var(--text-heading)]'
-            }`}
-          >
-            {exam.courseCompletedLessons}/{exam.courseTotalLessons} bài
-          </span>
+      {totalLessons > 0 && (
+        <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span className="truncate text-[var(--text-muted)]">
+              Khóa học: {exam.courseTitle}
+            </span>
+            <span
+              className={`shrink-0 ${
+                exam.courseCompleted ? 'text-[var(--accent-primary)]' : 'text-[var(--text-heading)]'
+              }`}
+            >
+              {completedLessons}/{totalLessons} bài
+            </span>
+          </div>
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full border border-[var(--border-ink)] bg-[var(--bg-surface)]">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                exam.courseCompleted ? 'bg-spring-leaf' : 'bg-amber-400'
+              }`}
+              style={{ width: `${courseProgressPercent}%` }}
+            />
+          </div>
         </div>
-        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full border border-[var(--border-ink)] bg-[var(--bg-surface)]">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              exam.courseCompleted ? 'bg-spring-leaf' : 'bg-amber-400'
-            }`}
-            style={{ width: `${courseProgressPercent}%` }}
-          />
-        </div>
-      </div>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed border-[var(--border-subtle)] pt-3.5 text-xs font-semibold text-[var(--text-primary)]">
         <span className="inline-flex items-center gap-1">
@@ -133,7 +136,7 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
       )}
 
       <div className="mt-4 flex items-center gap-2">
-        {exam.unlocked ? (
+        {unlocked ? (
           <>
             <Link
               to={`/exams/${exam.slug}`}
@@ -157,7 +160,7 @@ function ExamCard({ exam }: { exam: QuizSummary }) {
               className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-surface-low)] px-4 py-2.5 text-xs font-bold text-[var(--text-heading)] hover:bg-[var(--bg-surface-container)]"
             >
               <span>
-                {exam.courseCompletedLessons > 0
+                {completedLessons > 0
                   ? 'Tiếp tục học để mở khóa'
                   : 'Học khóa học để mở khóa'}
               </span>

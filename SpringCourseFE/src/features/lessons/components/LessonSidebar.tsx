@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Award, CheckCircle2, Circle, ClipboardCheck, Lock, X } from 'lucide-react';
 import type { LessonSummary } from '../types';
-import type { QuizSummary } from '../../quizzes/types';
+import { isQuizUnlocked, type QuizSummary } from '../../quizzes/types';
 
 interface LessonSidebarProps {
   courseSlug: string;
@@ -104,7 +104,7 @@ export function LessonSidebar({
               </Link>
 
               {checkpoints.map((quiz) =>
-                quiz.unlocked ? (
+                isQuizUnlocked(quiz) ? (
                   <Link
                     key={quiz.id}
                     to={`/quizzes/${quiz.slug}`}
@@ -144,7 +144,7 @@ export function LessonSidebar({
         })}
 
         {moduleExam &&
-          (moduleExam.unlocked ? (
+          (isQuizUnlocked(moduleExam) ? (
             <Link
               to={`/exams/${moduleExam.slug}`}
               className="cartoon-border mt-3 flex items-center gap-2 rounded-xl bg-[var(--bg-band-plum)] px-3 py-2.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"

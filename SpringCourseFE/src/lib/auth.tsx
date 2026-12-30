@@ -44,6 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.invalidateQueries({ queryKey: ['course'] });
       queryClient.invalidateQueries({ queryKey: ['course-lessons'] });
       queryClient.invalidateQueries({ queryKey: ['progress-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['course-quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['quiz'] });
     },
     [queryClient],
   );
@@ -54,9 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.removeQueries({ queryKey: ['progress-summary'] });
     queryClient.removeQueries({ queryKey: ['lesson'] });
     queryClient.removeQueries({ queryKey: ['ai-chat'] });
+    queryClient.removeQueries({ queryKey: ['quiz'] });
     queryClient.invalidateQueries({ queryKey: ['courses'] });
     queryClient.invalidateQueries({ queryKey: ['course'] });
     queryClient.invalidateQueries({ queryKey: ['course-lessons'] });
+    queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+    queryClient.invalidateQueries({ queryKey: ['course-quizzes'] });
   }, [queryClient]);
 
   useEffect(() => {
@@ -64,6 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       onRefreshed: (auth) => {
         setAccessToken(auth.accessToken);
         setUser(auth.user);
+        queryClient.invalidateQueries({ queryKey: ['courses'] });
+        queryClient.invalidateQueries({ queryKey: ['course'] });
+        queryClient.invalidateQueries({ queryKey: ['course-lessons'] });
+        queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+        queryClient.invalidateQueries({ queryKey: ['course-quizzes'] });
+        queryClient.invalidateQueries({ queryKey: ['quiz'] });
       },
       onFailed: () => {
         setAccessToken(null);
@@ -81,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [queryClient]);
 
   const login = useCallback(
     async (payload: LoginPayload): Promise<AuthUser> => {

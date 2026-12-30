@@ -11,28 +11,29 @@ import {
 import type { SubmitQuizAttemptPayload } from '../types';
 
 export function useExams() {
-  const { user } = useAuth();
+  const { user, isBootstrapping } = useAuth();
   return useQuery({
     queryKey: ['quizzes', 'EXAM', user?.id ?? 'guest'],
     queryFn: () => fetchQuizzes({ type: 'EXAM' }),
+    enabled: !isBootstrapping,
   });
 }
 
 export function useCourseQuizzes(courseSlug: string | undefined) {
-  const { user } = useAuth();
+  const { user, isBootstrapping } = useAuth();
   return useQuery({
     queryKey: ['course-quizzes', courseSlug, user?.id ?? 'guest'],
     queryFn: () => fetchCourseQuizzes(courseSlug!),
-    enabled: Boolean(courseSlug),
+    enabled: Boolean(courseSlug) && !isBootstrapping,
   });
 }
 
 export function useQuizDetail(slug: string | undefined) {
-  const { user } = useAuth();
+  const { user, isBootstrapping } = useAuth();
   return useQuery({
     queryKey: ['quiz', slug, user?.id ?? 'guest'],
     queryFn: () => fetchQuizDetail(slug!),
-    enabled: Boolean(slug),
+    enabled: Boolean(slug) && !isBootstrapping,
     retry: (failureCount, error) => {
       if (axios.isAxiosError(error)) {
         const status = error.response?.status;

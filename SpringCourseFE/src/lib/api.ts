@@ -25,7 +25,21 @@ export function extractApiError(error: unknown, fallback: string): string {
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 let inMemoryAccessToken: string | null = null;
+let inMemoryAccessTokenExpiresAt: number | null = null;
 let refreshPromise: Promise<AuthResponse | null> | null = null;
+
+function parseJwtExpiryMs(token: string): number | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded)) as { exp?: unknown };
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
 
 type AuthRefreshedCallback = (auth: AuthResponse) => void;
 type AuthFailedCallback = () => void;
@@ -39,6 +53,7 @@ export function getAccessToken(): string | null {
 
 export function setAccessToken(token: string | null): void {
   inMemoryAccessToken = token;
+  inMemoryAccessTokenExpiresAt = token ? parseJwtExpiryMs(token) : null;
 }
 
 export function configureAuthCallbacks(callbacks: {
@@ -89,16 +104,16 @@ export async function requestTokenRefresh(): Promise<AuthResponse | null> {
     .post<ApiResponse<AuthResponse>>('/auth/refresh')
     .then(({ data }) => {
       if (data?.success && data.data?.accessToken) {
-        inMemoryAccessToken = data.data.accessToken;
+        setAccessToken(data.data.accessToken);
         onAuthRefreshed?.(data.data);
         return data.data;
       }
-      inMemoryAccessToken = null;
+      setAccessToken(null);
       onAuthFailed?.();
       return null;
     })
     .catch(() => {
-      inMemoryAccessToken = null;
+      setAccessToken(null);
       onAuthFailed?.();
       return null;
     })
@@ -109,7 +124,15 @@ export async function requestTokenRefresh(): Promise<AuthResponse | null> {
   return refreshPromise;
 }
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  if (
+    !shouldSkipRefresh(config.url) &&
+    inMemoryAccessToken &&
+    inMemoryAccessTokenExpiresAt !== null &&
+    Date.now() >= inMemoryAccessTokenExpiresAt - 30_000
+  ) {
+    await requestTokenRefresh();
+  }
   if (inMemoryAccessToken && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
   }

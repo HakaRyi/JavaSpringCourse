@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useCourseDetail } from '../hooks/useCourses';
 import { useCourseQuizzes } from '../../quizzes/hooks/useQuizzes';
+import { isQuizUnlocked } from '../../quizzes/types';
 import {
   COURSE_LEVEL_META,
   getCourseThumbnail,
@@ -272,7 +273,7 @@ export function CourseDetailPage() {
                       </Link>
 
                       {checkpoints.map((quiz) =>
-                        quiz.unlocked ? (
+                        isQuizUnlocked(quiz) ? (
                           <Link
                             key={quiz.id}
                             to={`/quizzes/${quiz.slug}`}
@@ -360,7 +361,7 @@ export function CourseDetailPage() {
                 {(courseQuizzes ?? [])
                   .filter((q) => q.quizType === 'EXAM')
                   .map((exam) =>
-                    exam.unlocked ? (
+                    isQuizUnlocked(exam) ? (
                       <Link
                         key={exam.id}
                         to={`/exams/${exam.slug}`}

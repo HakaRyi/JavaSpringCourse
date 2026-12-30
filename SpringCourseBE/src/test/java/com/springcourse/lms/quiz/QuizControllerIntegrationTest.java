@@ -239,6 +239,39 @@ class QuizControllerIntegrationTest {
     }
 
     @Test
+    void moduleZeroExamAndMiniQuizzesUnlockWhenAllElevenLessonsAreCompleted() throws Exception {
+        String courseSlug = "module-0-java-core-va-java-21-25-hien-dai";
+        Course course = courseRepository.findBySlugAndPublishedTrue(courseSlug).orElseThrow();
+        List<Lesson> lessons = lessonRepository.findByCourseIdAndPublishedTrueOrderByLessonOrderAsc(course.getId());
+        assertThat(lessons).hasSize(11);
+
+        String token = registerAndGetToken("quiz-m0-done@springleaf.dev");
+        completeCourseLessons(courseSlug, token, 0);
+
+        mockMvc.perform(get("/api/v1/courses/" + courseSlug + "/quizzes")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(4)))
+                .andExpect(jsonPath("$.data[0].slug").value("quiz-m0-c1-oop-collections-generics"))
+                .andExpect(jsonPath("$.data[0].unlocked").value(true))
+                .andExpect(jsonPath("$.data[1].slug").value("quiz-m0-c2-exception-optional-stream"))
+                .andExpect(jsonPath("$.data[1].unlocked").value(true))
+                .andExpect(jsonPath("$.data[2].slug").value("quiz-m0-c3-modern-java-jvm-loom"))
+                .andExpect(jsonPath("$.data[2].unlocked").value(true))
+                .andExpect(jsonPath("$.data[3].slug").value("exam-module-0-java-core"))
+                .andExpect(jsonPath("$.data[3].unlocked").value(true))
+                .andExpect(jsonPath("$.data[3].courseCompleted").value(true))
+                .andExpect(jsonPath("$.data[3].courseCompletedLessons").value(11))
+                .andExpect(jsonPath("$.data[3].courseTotalLessons").value(11));
+
+        mockMvc.perform(get("/api/v1/quizzes/exam-module-0-java-core")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.unlocked").value(true))
+                .andExpect(jsonPath("$.data.courseCompleted").value(true));
+    }
+
+    @Test
     void examHidesCorrectAnswersWhileMiniQuizExposesThemForImmediateFeedback() throws Exception {
         String token = registerAndGetToken("quiz-visibility@springleaf.dev");
         completeCourseLessons("module-1-nen-tang-va-co-che-loi-spring-boot-4", token, 0);

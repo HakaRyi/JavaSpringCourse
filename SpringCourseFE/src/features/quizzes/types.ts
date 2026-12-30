@@ -117,6 +117,12 @@ export interface QuizAttemptDetail {
   reviews: QuizAttemptAnswerReview[];
 }
 
+export function isQuizUnlocked(
+  quiz: Pick<QuizSummary, 'unlocked'>,
+): boolean {
+  return quiz.unlocked !== false;
+}
+
 export function formatDurationSeconds(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const mins = Math.floor(safe / 60);

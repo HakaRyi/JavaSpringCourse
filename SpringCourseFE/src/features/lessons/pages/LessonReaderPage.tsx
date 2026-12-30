@@ -20,6 +20,7 @@ import {
   useUpdateLessonProgress,
 } from '../hooks/useLessons';
 import { useCourseQuizzes } from '../../quizzes/hooks/useQuizzes';
+import { isQuizUnlocked } from '../../quizzes/types';
 import { LessonMarkdown } from '../components/LessonMarkdown';
 import { CheckinCard } from '../components/CheckinCard';
 import {
@@ -299,7 +300,7 @@ export function LessonReaderPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1.5">
                     <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#241041] bg-[#241041] px-2.5 py-0.5 text-[11px] font-bold text-[#f7edff]">
-                      {checkpointQuiz.unlocked ? (
+                      {isQuizUnlocked(checkpointQuiz) ? (
                         <ClipboardCheck className="h-3.5 w-3.5 text-spring-leaf" />
                       ) : (
                         <Lock className="h-3.5 w-3.5 text-amber-400" />
@@ -314,7 +315,7 @@ export function LessonReaderPage() {
                       phản hồi ngay sau từng câu).
                     </p>
                   </div>
-                  {checkpointQuiz.unlocked ? (
+                  {isQuizUnlocked(checkpointQuiz) ? (
                     <Link
                       to={`/quizzes/${checkpointQuiz.slug}`}
                       className="cartoon-btn cartoon-border cartoon-shadow-sm inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-[var(--accent-on-primary)]"
@@ -354,7 +355,7 @@ export function LessonReaderPage() {
               )}
 
               {checkpointQuiz ? (
-                checkpointQuiz.unlocked ? (
+                isQuizUnlocked(checkpointQuiz) ? (
                   <div className="flex flex-col items-center gap-2 sm:items-end">
                     <Link
                       to={`/quizzes/${checkpointQuiz.slug}`}
